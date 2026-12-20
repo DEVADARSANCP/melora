@@ -34,8 +34,6 @@ function sampleNames(): { name: string; midi: number }[] {
 /** Downloads (once, cached) and decodes the piano samples. */
 export async function loadPiano(cacheDir: string): Promise<PianoSample[]> {
   mkdirSync(cacheDir, { recursive: true });
-  const decoder = new MPEGDecoder();
-  await decoder.ready;
   const samples: PianoSample[] = [];
   for (const { name, midi } of sampleNames()) {
     const file = join(cacheDir, `${name}.mp3`);
@@ -44,14 +42,33 @@ export async function loadPiano(cacheDir: string): Promise<PianoSample[]> {
       if (!res.ok) throw new Error(`Could not download piano sample ${name}: HTTP ${res.status}`);
       writeFileSync(file, Buffer.from(await res.arrayBuffer()));
     }
-    const decoded = decoder.decode(new Uint8Array(readFileSync(file)));
-    const channels = decoded.channelData;
-    const length = decoded.samplesDecoded;
+    // Decode in small chunks with a fresh decoder per file: feeding whole files
+    // makes the WebAssembly decoder fail when memory is tight.
+    const decoder = new MPEGDecoder();
+    await decoder.ready;
+    const bytes = new Uint8Array(readFileSync(file));
+    const parts: Float32Array[] = [];
+    let sampleRate = RATE;
+    for (let i = 0; i < bytes.length; i += 16384) {
+      const out = decoder.decode(bytes.subarray(i, i + 16384));
+      if (!out.samplesDecoded) continue;
+      sampleRate = out.sampleRate;
+      const mono = new Float32Array(out.samplesDecoded);
+      for (const ch of out.channelData) for (let k = 0; k < out.samplesDecoded; k++) mono[k] += ch[k] / out.channelData.length;
+      parts.push(mono);
+    }
+    decoder.free();
+    const length = parts.reduce((n, p) => n + p.length, 0);
+    if (!length) throw new Error(`Could not decode piano sample ${name} (delete .cache/ and retry)`);
     let data = new Float32Array(length);
-    for (const ch of channels) for (let i = 0; i < length; i++) data[i] += ch[i] / channels.length;
-    if (decoded.sampleRate !== RATE) {
+    let offset = 0;
+    for (const p of parts) {
+      data.set(p, offset);
+      offset += p.length;
+    }
+    if (sampleRate !== RATE) {
       // Resample to 44.1 kHz (linear).
-      const ratio = decoded.sampleRate / RATE;
+      const ratio = sampleRate / RATE;
       const out = new Float32Array(Math.floor(length / ratio));
       for (let i = 0; i < out.length; i++) {
         const p = i * ratio;
@@ -61,9 +78,7 @@ export async function loadPiano(cacheDir: string): Promise<PianoSample[]> {
       data = out;
     }
     samples.push({ midi, data });
-    decoder.reset();
   }
-  decoder.free();
   return samples;
 }
 

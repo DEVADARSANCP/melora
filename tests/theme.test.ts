@@ -24,7 +24,7 @@ const LENGTHS: CompositionLength[] = ['short', 'medium', 'long'];
 const MATRIX: Composition[] = [];
 for (const mood of MOOD_LIST) {
   for (const length of LENGTHS) {
-    for (const text of TEXTS) MATRIX.push(compose({ text, mood, length }));
+    for (const text of TEXTS) MATRIX.push(compose({ text, mood, length, setting: 'theme' }));
   }
 }
 
@@ -49,15 +49,15 @@ function cadenceBeats(c: Composition): Set<number> {
 
 describe('determinism', () => {
   it('produces identical output for identical input', () => {
-    const a = compose({ text: 'Happy Birthday, Maya', mood: 'happy' });
-    const b = compose({ text: 'Happy Birthday, Maya', mood: 'happy' });
+    const a = compose({ text: 'Happy Birthday, Maya', mood: 'happy', setting: 'theme' });
+    const b = compose({ text: 'Happy Birthday, Maya', mood: 'happy', setting: 'theme' });
     expect(b).toEqual(a);
   });
 
   it('produces a different piece for a different variation or text', () => {
-    const base = compose({ text: 'Happy Birthday, Maya', mood: 'happy' });
-    const variation = compose({ text: 'Happy Birthday, Maya', mood: 'happy', variation: 1 });
-    const other = compose({ text: 'Happy Birthday, Leo', mood: 'happy' });
+    const base = compose({ text: 'Happy Birthday, Maya', mood: 'happy', setting: 'theme' });
+    const variation = compose({ text: 'Happy Birthday, Maya', mood: 'happy', variation: 1, setting: 'theme' });
+    const other = compose({ text: 'Happy Birthday, Leo', mood: 'happy', setting: 'theme' });
     expect(variation.notes).not.toEqual(base.notes);
     expect(other.notes).not.toEqual(base.notes);
   });

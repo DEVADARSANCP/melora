@@ -6,7 +6,7 @@ type MidiModule = typeof ToneMidi;
 const Midi: MidiModule['Midi'] = ToneMidi.Midi ?? (ToneMidi as unknown as { default: MidiModule }).default.Midi;
 
 describe('MIDI export', () => {
-  const c = compose({ text: 'Happy Birthday, Maya', mood: 'nostalgic', length: 'medium' });
+  const c = compose({ text: 'Happy Birthday, Maya', mood: 'nostalgic', length: 'medium', setting: 'theme' });
   const bytes = exportMidiBytes(c);
   const parsed = new Midi(bytes);
 
@@ -32,6 +32,13 @@ describe('MIDI export', () => {
     expect(parsed.header.tempos.length).toBe(c.tempoMap.length);
     expect(parsed.header.timeSignatures[0].timeSignature).toEqual(c.timeSignature);
     expect(parsed.header.keySignatures[0].scale).toBe(c.key.mode);
+  });
+
+  it('writes one lyric event per spoken syllable', () => {
+    const speech = compose({ text: 'Hey, I miss you.', mood: 'sad' });
+    const back = new Midi(exportMidiBytes(speech));
+    const lyrics = back.header.meta.filter((m) => m.type === 'lyrics').map((m) => m.text);
+    expect(lyrics).toEqual(['Hey', 'I', 'miss', 'you']);
   });
 
   it('writes sustain pedal events on the accompaniment track', () => {
