@@ -164,8 +164,9 @@ export function splitSpelling(word: string, count: number): string[] {
 function phraseKind(delimiter: string, firstWord: string | undefined, isLast: boolean): PhraseKind {
   if (delimiter.includes('?')) return firstWord && WH_WORDS.has(firstWord.toLowerCase()) ? 'wh-question' : 'question';
   if (delimiter.includes('!')) return 'exclamation';
-  if (/[.…]/.test(delimiter) || isLast) return 'statement';
-  return 'continuation';
+  // A full stop, the end of the text, or a blank line (end of a stanza) closes a sentence.
+  if (/[.…]/.test(delimiter) || isLast || (delimiter.match(/\n/g) ?? []).length >= 2) return 'statement';
+  return 'continuation'; // comma, semicolon, colon or a single line break: a breath
 }
 
 export function analyzeProsody(text: string): SpokenPhrase[] {

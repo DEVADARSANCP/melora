@@ -5,3 +5,4 @@ dist
 *.tsbuildinfo
 .cache
 samples/audio/*.mp3
+samples/private/

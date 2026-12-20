@@ -11,7 +11,8 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "samples": "tsx scripts/generate-samples.ts"
+    "samples": "tsx scripts/generate-samples.ts",
+    "render": "tsx scripts/render-text.ts"
   },
   "dependencies": {
     "@tonejs/midi": "^2.0.28",
