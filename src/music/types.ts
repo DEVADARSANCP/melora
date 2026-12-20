@@ -37,7 +37,18 @@ export interface NoteEvent {
   part: PartId;
   /** Diatonic scale degree (0 = tonic, 7 = tonic an octave up), melody notes only. */
   degree?: number;
+  /** The syllable this note "speaks" (speech setting), e.g. "miss". */
+  lyric?: string;
+  /** The whole word the syllable belongs to. */
+  word?: string;
 }
+
+/**
+ * speech  the instrument "says" the message: one note per syllable, following
+ *         the rhythm, stress and intonation of the spoken words
+ * theme   an instrumental piece in the mood (motif-based, no word setting)
+ */
+export type CompositionSetting = 'speech' | 'theme';
 
 export interface ChordEvent {
   start: number;
@@ -78,6 +89,7 @@ export interface PedalEvent {
 
 export interface Composition {
   title: string;
+  setting: CompositionSetting;
   mood: Mood;
   /** Seed derived from the input; same input → same composition. */
   seed: number;

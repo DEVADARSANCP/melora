@@ -1,17 +1,17 @@
 /**
  * Melora composition engine: public entry point.
  *
- *   text ─► interpret ─► parameters (key, meter, tempo, form)
- *        ─► harmony ─► motifs ─► melody ─► accompaniment ─► expression
- *        ─► Composition (structured notes, chords, sections, tempo map, pedal)
+ * Two settings:
+ *   speech (default)  the instrument "speaks" the message — see speech/compose-speech.ts
+ *   theme             an instrumental piece in the mood, built from a motif:
+ *     text ─► interpret ─► parameters (key, meter, tempo, form)
+ *          ─► harmony ─► motifs ─► melody ─► accompaniment ─► expression
  *
  * Pure and deterministic: no audio, no DOM, no Math.random. The same request
  * always produces the same composition; `variation` asks for a different one.
  */
-import type { Composition, CompositionLength, InstrumentId, Key, Mood, SectionInfo } from './types';
-import { interpretText } from './interpret';
-import { MOODS } from './moods';
-import { createRng, hashString } from './random';
+import type { Composition, SectionInfo } from './types';
+import { chooseParameters, makeTitle, type ComposeRequest } from './params';
 import { keyName, scalePitchClasses } from './scales';
 import { planForm } from './engine/form';
 import { buildHarmony, chordLookup } from './engine/harmony';
@@ -19,48 +19,20 @@ import { createMotif, deriveContrastMotif } from './engine/motif';
 import { composeMelody } from './engine/melody';
 import { composeAccompaniment } from './engine/accompaniment';
 import { closingTempoMap, expressAccompaniment, expressMelody } from './engine/expression';
+import { composeSpeech } from './speech/compose-speech';
 
-export interface ComposeRequest {
-  text: string;
-  /** Omit to use the mood suggested by the text. */
-  mood?: Mood;
-  length?: CompositionLength;
-  /** Tonic pitch class (0–11). Omit to let the engine choose. */
-  tonic?: number;
-  /** Override BPM. */
-  tempo?: number;
-  instrument?: InstrumentId;
-  /** 0 = the canonical result for this input; other values give alternatives. */
-  variation?: number;
-}
-
-function makeTitle(text: string, focusWord: string | null, isName: boolean, occasion: string | null): string {
-  if (focusWord && isName) {
-    return occasion === 'birthday' ? `${focusWord}'s Birthday Song` : `For ${focusWord}`;
-  }
-  const words = text.trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
-  return words ? words.replace(/[.,!?;:]+$/, '') : 'Untitled Melody';
-}
+export type { ComposeRequest } from './params';
 
 export function compose(request: ComposeRequest): Composition {
-  const text = request.text ?? '';
-  const interp = interpretText(text);
-  const mood = request.mood ?? interp.suggestedMood;
-  const profile = MOODS[mood];
+  const hasWords = /[A-Za-z0-9]/.test(request.text ?? '');
+  const setting = request.setting ?? (hasWords ? 'speech' : 'theme');
+  return setting === 'speech' && hasWords ? composeSpeech(request) : composeTheme(request);
+}
+
+/** Instrumental theme in the mood (the M1 engine). */
+export function composeTheme(request: ComposeRequest): Composition {
+  const { text, interp, mood, profile, seed, rng, key, beatsPerBar, tempo, instrument } = chooseParameters(request);
   const length = request.length ?? 'medium';
-  const instrument = request.instrument ?? 'piano';
-
-  // Length is deliberately not part of the seed: a longer version is the same
-  // piece (same key, tempo, motif, opening phrases) extended, not a new one.
-  const seed = hashString(`${text.trim().toLowerCase()}|${mood}|${request.variation ?? 0}`);
-  const rng = createRng(seed);
-
-  // Parameters
-  const key: Key = { tonic: request.tonic ?? rng.fork('key').pick(profile.tonics), mode: profile.mode };
-  const beatsPerBar = rng.fork('meter').weighted(profile.meters);
-  const [tMin, tMax] = profile.tempo;
-  const tempoPosition = Math.min(1, 0.6 * rng.fork('tempo').next() + 0.4 * interp.energy);
-  const tempo = request.tempo ?? Math.round(tMin + (tMax - tMin) * tempoPosition);
 
   // Structure and harmony
   const form = planForm(profile, length, rng.fork('form'));
@@ -102,6 +74,7 @@ export function compose(request: ComposeRequest): Composition {
 
   return {
     title: makeTitle(text, interp.focusWord, interp.focusIsName, interp.occasion),
+    setting: 'theme',
     mood,
     seed,
     tempo,

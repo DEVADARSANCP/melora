@@ -4,6 +4,7 @@
  *   - time and key signatures
  *   - one track per part, General MIDI Acoustic Grand Piano
  *   - sustain pedal (CC64) on the accompaniment track
+ *   - lyric events (one per spoken syllable) in speech settings
  * Positions are written in ticks, so the beat grid is exact.
  */
 import * as ToneMidi from '@tonejs/midi';
@@ -34,6 +35,10 @@ export function compositionToMidi(composition: Composition): Midi {
       scale: composition.key.mode,
     },
   ];
+  // Lyric events: each melody note carries the syllable it "speaks".
+  midi.header.meta = composition.notes
+    .filter((n) => n.part === 'melody' && n.lyric)
+    .map((n) => ({ type: 'lyrics', text: n.lyric!, ticks: ticks(n.start) }));
   midi.header.update();
 
   composition.tracks.forEach((info, channel) => {

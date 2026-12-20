@@ -37,7 +37,7 @@ export interface MelodyNote {
   cadence: boolean;
 }
 
-interface Ctx {
+export interface Ctx {
   key: Key;
   profile: MoodProfile;
   beatsPerBar: number;
@@ -45,7 +45,7 @@ interface Ctx {
   range: [number, number];
 }
 
-interface State {
+export interface State {
   prev: number | null;
   prevPitch: number | null;
   prevPrev: number | null;
@@ -69,12 +69,12 @@ interface BarRequest {
   barInPhrase: number;
 }
 
-interface Choice {
+export interface Choice {
   degree: number;
   forcedNext: number | null;
 }
 
-function chooseNote(
+export function chooseNote(
   ctx: Ctx,
   state: State,
   desired: number,

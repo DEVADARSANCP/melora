@@ -66,7 +66,7 @@ export function expressAccompaniment(
       profile.dynamics.accompaniment +
       note.velocityOffset +
       intensity * 6 +
-      PHRASE_ARC[barInPhrase] * 0.5 +
+      (PHRASE_ARC[barInPhrase] ?? 0) * 0.5 +
       rng.int(-2, 2);
     return {
       pitch: note.pitch,
