@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+/*
+ * Melora design tokens.
+ * Near-black plum foundation, warm ivory text, restrained lavender accent,
+ * champagne/peach highlight for the primary call to action.
+ */
+@theme {
+  --color-night-950: #08070b;
+  --color-night-900: #0e0b12;
+  --color-night-800: #15111b;
+  --color-night-700: #1d1825;
+  --color-night-600: #2a2333;
+  --color-line: rgb(255 255 255 / 0.08);
+
+  --color-ivory: #f3ede4;
+  --color-ivory-muted: #b9b1a6;
+  --color-ivory-faint: #7d766e;
+
+  --color-lavender-300: #d4c8ff;
+  --color-lavender-400: #b8a6fb;
+  --color-lavender-500: #9b83f0;
+  --color-lavender-600: #7c63d6;
+
+  --color-peach-200: #fbe3cf;
+  --color-peach-300: #f5c9a8;
+  --color-peach-400: #eaa983;
+
+  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-night-950 text-ivory font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lavender-400);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
