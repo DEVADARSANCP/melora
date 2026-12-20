@@ -56,7 +56,8 @@ export function countSyllables(word: string): number {
   if (!w) return 0;
   if (w.length <= 3) return 1;
   const stripped = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '');
-  const groups = stripped.match(/[aeiouy]{1,2}/g);
+  // Vowel groups; "y" counts as a vowel when it is not starting a new syllable (Ma-ya).
+  const groups = stripped.match(/[aeiou]+y?|y(?![aeiou])/g);
   return Math.max(1, groups ? groups.length : 1);
 }
 

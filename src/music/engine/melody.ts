@@ -88,7 +88,9 @@ function chooseNote(
   let best: Choice | null = null;
   let bestScore = Infinity;
 
-  for (let c = desired - 4; c <= desired + 4; c++) {
+  // A wide window: distance from `desired` is part of the score, so near
+  // notes still win, but a rule-abiding note is always found before the fallback.
+  for (let c = desired - 7; c <= desired + 7; c++) {
     const midi = degreeToMidi(ctx.key, c, chord);
     if (midi < lo || midi > hi) continue;
     let score = Math.abs(c - desired);
@@ -216,20 +218,27 @@ function realizeBar(ctx: Ctx, state: State, req: BarRequest, out: MelodyNote[]):
         }
       }
       const goalPitch = degreeToMidi(ctx.key, goal, cadenceChord);
-      const usable = (a: number) => {
-        const m = degreeToMidi(ctx.key, a, chord);
-        // In range, and a real step to the goal (never an augmented 2nd).
-        return m >= ctx.range[0] && m <= ctx.range[1] && Math.abs(m - goalPitch) <= 2;
+      const goodLeapFromPrev = (m: number) => {
+        if (state.prevPitch === null) return true;
+        const leap = Math.abs(m - state.prevPitch);
+        return leap !== 6 && leap !== 10 && leap !== 11 && leap <= 12;
       };
-      const near = p >= goal ? goal + 1 : goal - 1;
-      const far = p >= goal ? goal - 1 : goal + 1;
-      // Prefer the side we come from; use the other side if that one is unusable
-      // or would just repeat the previous note (giving a neighbour figure).
-      let approach = usable(near) && near !== p ? near : usable(far) ? far : near;
-      if (!usable(approach)) {
-        // Neither neighbour steps cleanly (e.g. 6̂→♯7̂ in minor): use a chord tone a third away.
-        approach = p >= goal ? goal + 2 : goal - 2;
-      }
+      const usable = (a: number, maxToGoal: number) => {
+        const m = degreeToMidi(ctx.key, a, chord);
+        // In range, a clean interval from the previous note, and close to the goal
+        // (a step: never an augmented 2nd).
+        return m >= ctx.range[0] && m <= ctx.range[1] && Math.abs(m - goalPitch) <= maxToGoal && goodLeapFromPrev(m);
+      };
+      const side = p >= goal ? 1 : -1;
+      // Preference order: step from the side we come from, step from the other
+      // side (a neighbour figure, also used to avoid repeating the previous
+      // note), then a third away on either side.
+      const options = [goal + side, goal - side];
+      const approach =
+        options.find((a) => a !== p && usable(a, 2)) ??
+        [goal + 2 * side, goal - 2 * side].find((a) => usable(a, 4)) ??
+        options.find((a) => usable(a, 2)) ??
+        goal + side;
       pushNote(out, state, ctx, approach, start, duration, req);
       state.forced = null;
       cadenceDegree = goal;
