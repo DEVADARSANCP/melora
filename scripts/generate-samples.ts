@@ -1,15 +1,21 @@
 /**
- * Generates listening samples: MIDI files for every mood plus a README with
- * the key, tempo, form, chord chart and melody of each piece.
+ * Generates listening samples for every mood:
+ *   samples/*.mid         MIDI files
+ *   samples/audio/*.mp3   rendered with a sampled grand piano (playable anywhere)
+ *   samples/README.md     key, tempo, form, chord chart and melody of each piece
  *
- *   npm run samples
+ *   npm run samples              MIDI + MP3
+ *   npm run samples -- --no-audio  MIDI only (no download/render)
  */
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compose, exportMidiBytes, MOODS, type Composition, type ComposeRequest } from '../src/music';
 import { spellDegree, spellInKey } from '../src/music/scales';
+import { encodeMp3, loadPiano, renderComposition } from './lib/render-audio';
 
 const OUT = join(process.cwd(), 'samples');
+const AUDIO_OUT = join(OUT, 'audio');
+const WITH_AUDIO = !process.argv.includes('--no-audio');
 
 const SAMPLES: (ComposeRequest & { slug: string })[] = [
   { slug: 'happy-birthday-maya', mood: 'happy', text: 'Happy Birthday, Maya! I hope this year brings you beautiful memories.' },
@@ -72,15 +78,22 @@ function chart(c: Composition): string {
 
 mkdirSync(OUT, { recursive: true });
 for (const f of readdirSync(OUT)) if (f.endsWith('.mid')) rmSync(join(OUT, f));
+mkdirSync(AUDIO_OUT, { recursive: true });
+for (const f of readdirSync(AUDIO_OUT)) if (f.endsWith('.mp3')) rmSync(join(AUDIO_OUT, f));
+
+if (WITH_AUDIO) console.log('Loading piano samples (downloaded once, then cached in .cache/)…');
+const piano = WITH_AUDIO ? await loadPiano(join(process.cwd(), '.cache', 'salamander')) : null;
 
 const sections: string[] = [];
-const index: string[] = ['| # | File | Mood | Key | Meter | Tempo | Length | Form |', '|---:|---|---|---|---|---|---|---|'];
+const index: string[] = ['| # | Audio | MIDI | Mood | Key | Meter | Tempo | Length | Form |', '|---:|---|---|---|---|---|---|---|---|'];
 
 SAMPLES.forEach((sample, i) => {
   const { slug, ...request } = sample;
   const c = compose(request);
   const file = `${String(i + 1).padStart(2, '0')}-${slug}.mid`;
   writeFileSync(join(OUT, file), exportMidiBytes(c));
+  const mp3 = file.replace(/\.mid$/, '.mp3');
+  if (piano) writeFileSync(join(AUDIO_OUT, mp3), encodeMp3(renderComposition(c, piano)));
 
   const secs = Math.round(durationSeconds(c));
   const form = c.sections
@@ -88,14 +101,14 @@ SAMPLES.forEach((sample, i) => {
     .filter((l, j, all) => j === 0 || l !== all[j - 1])
     .join(' · ');
   index.push(
-    `| ${i + 1} | [${file}](${file}) | ${MOODS[c.mood].label} | ${c.keyName} | ${c.timeSignature.join('/')} | ${c.tempo} BPM | ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} | ${form} |`,
+    `| ${i + 1} | [${mp3}](audio/${mp3}) | [mid](${file}) | ${MOODS[c.mood].label} | ${c.keyName} | ${c.timeSignature.join('/')} | ${c.tempo} BPM | ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} | ${form} |`,
   );
   sections.push(
     [
       `## ${i + 1}. ${c.title} — ${MOODS[c.mood].label}`,
       '',
       `**Input:** “${c.interpretation.text}”  `,
-      `**File:** [${file}](${file})  `,
+      `**Audio:** [audio/${mp3}](audio/${mp3}) · **MIDI:** [${file}](${file})  `,
       `**Key / meter / tempo:** ${c.keyName}, ${c.timeSignature.join('/')}, ${c.tempo} BPM (ritardando at the end)  `,
       `**Notes:** ${c.notes.filter((n) => n.part === 'melody').length} melody, ${c.notes.filter((n) => n.part === 'accompaniment').length} accompaniment`,
       '',
@@ -117,12 +130,13 @@ Every file is deterministic: the same text + mood always produces the same piece
 
 ## How to listen
 
-- **Windows:** double-click a \`.mid\` file (Windows Media Player plays MIDI with its built-in synth).
-- **Better piano sound:** open the file in MuseScore (free), GarageBand, or any DAW with a piano instrument.
-- **In the browser:** drag a file onto an online MIDI player such as https://signal.vercel.app.
+Open the **MP3 files in [audio/](audio/)**: double-click them, or play them in VS Code
+or a browser. They are rendered with the Salamander Grand Piano samples (the same
+piano the app will use), with sustain pedal and a light room reverb.
 
-The built-in Windows synth sounds dated, so judge the *composition* (melody, harmony,
-form), not the instrument. The app will use a sampled grand piano (M2).
+The \`.mid\` files are the same pieces as editable MIDI (for MuseScore, a DAW, etc.).
+
+Piano samples: Salamander Grand Piano by Alexander Holm (CC-BY 3.0), via the Tone.js project.
 
 Each file has two tracks: **Melody (right hand)** and **Accompaniment (left hand)**, with
 sustain pedal, phrase dynamics and a closing ritardando.
@@ -144,4 +158,4 @@ ${index.join('\n')}
 ${sections.join('\n---\n\n')}`;
 
 writeFileSync(join(OUT, 'README.md'), readme);
-console.log(`\nWrote ${SAMPLES.length} MIDI files and README.md to ${OUT}`);
+console.log(`\nWrote ${SAMPLES.length} MIDI${piano ? ' + MP3' : ''} files and README.md to ${OUT}`);

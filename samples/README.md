@@ -5,12 +5,13 @@ Every file is deterministic: the same text + mood always produces the same piece
 
 ## How to listen
 
-- **Windows:** double-click a `.mid` file (Windows Media Player plays MIDI with its built-in synth).
-- **Better piano sound:** open the file in MuseScore (free), GarageBand, or any DAW with a piano instrument.
-- **In the browser:** drag a file onto an online MIDI player such as https://signal.vercel.app.
+Open the **MP3 files in [audio/](audio/)**: double-click them, or play them in VS Code
+or a browser. They are rendered with the Salamander Grand Piano samples (the same
+piano the app will use), with sustain pedal and a light room reverb.
 
-The built-in Windows synth sounds dated, so judge the *composition* (melody, harmony,
-form), not the instrument. The app will use a sampled grand piano (M2).
+The `.mid` files are the same pieces as editable MIDI (for MuseScore, a DAW, etc.).
+
+Piano samples: Salamander Grand Piano by Alexander Holm (CC-BY 3.0), via the Tone.js project.
 
 Each file has two tracks: **Melody (right hand)** and **Accompaniment (left hand)**, with
 sustain pedal, phrase dynamics and a closing ritardando.
@@ -25,29 +26,29 @@ sustain pedal, phrase dynamics and a closing ritardando.
 
 ## Index
 
-| # | File | Mood | Key | Meter | Tempo | Length | Form |
-|---:|---|---|---|---|---|---|---|
-| 1 | [01-happy-birthday-maya.mid](01-happy-birthday-maya.mid) | Happy | C major | 4/4 | 119 BPM | 0:35 | Intro · A · B · A″ |
-| 2 | [02-happy-congrats-rohan.mid](02-happy-congrats-rohan.mid) | Happy | C major | 4/4 | 116 BPM | 0:36 | Intro · A · B · A″ |
-| 3 | [03-sad-miss-you-grandpa.mid](03-sad-miss-you-grandpa.mid) | Sad | D minor | 3/4 | 69 BPM | 0:45 | Intro · A · B · A″ |
-| 4 | [04-sad-goodbyes.mid](04-sad-goodbyes.mid) | Sad | A minor | 4/4 | 64 BPM | 1:05 | Intro · A · B · A″ |
-| 5 | [05-nostalgic-summer-evenings.mid](05-nostalgic-summer-evenings.mid) | Nostalgic | D major | 3/4 | 82 BPM | 0:38 | Intro · A · B · A″ |
-| 6 | [06-nostalgic-old-house.mid](06-nostalgic-old-house.mid) | Nostalgic | Eb major | 3/4 | 83 BPM | 0:37 | Intro · A · B · A″ |
-| 7 | [07-romantic-anna.mid](07-romantic-anna.mid) | Romantic | Ab major | 3/4 | 78 BPM | 0:40 | Intro · A · B · A″ |
-| 8 | [08-romantic-anniversary.mid](08-romantic-anniversary.mid) | Romantic | F major | 3/4 | 70 BPM | 0:44 | Intro · A · B · A″ |
-| 9 | [09-dreamy-stars.mid](09-dreamy-stars.mid) | Dreamy | F major | 4/4 | 71 BPM | 0:58 | Intro · A · B · A″ |
-| 10 | [10-dreamy-moon-sea.mid](10-dreamy-moon-sea.mid) | Dreamy | C major | 3/4 | 71 BPM | 0:44 | Intro · A · B · A″ |
-| 11 | [11-hopeful-journey-arjun.mid](11-hopeful-journey-arjun.mid) | Hopeful | A major | 4/4 | 99 BPM | 0:42 | Intro · A · B · A″ |
-| 12 | [12-hopeful-new-beginning.mid](12-hopeful-new-beginning.mid) | Hopeful | F major | 4/4 | 97 BPM | 0:43 | Intro · A · B · A″ |
-| 13 | [13-long-happy-birthday-maya.mid](13-long-happy-birthday-maya.mid) | Happy | C major | 4/4 | 119 BPM | 0:51 | Intro · A · B · A′ |
-| 14 | [14-long-nostalgic-summer-evenings.mid](14-long-nostalgic-summer-evenings.mid) | Nostalgic | D major | 3/4 | 82 BPM | 0:55 | Intro · A · B · A′ |
+| # | Audio | MIDI | Mood | Key | Meter | Tempo | Length | Form |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | [01-happy-birthday-maya.mp3](audio/01-happy-birthday-maya.mp3) | [mid](01-happy-birthday-maya.mid) | Happy | C major | 4/4 | 119 BPM | 0:35 | Intro · A · B · A″ |
+| 2 | [02-happy-congrats-rohan.mp3](audio/02-happy-congrats-rohan.mp3) | [mid](02-happy-congrats-rohan.mid) | Happy | C major | 4/4 | 116 BPM | 0:36 | Intro · A · B · A″ |
+| 3 | [03-sad-miss-you-grandpa.mp3](audio/03-sad-miss-you-grandpa.mp3) | [mid](03-sad-miss-you-grandpa.mid) | Sad | D minor | 3/4 | 69 BPM | 0:45 | Intro · A · B · A″ |
+| 4 | [04-sad-goodbyes.mp3](audio/04-sad-goodbyes.mp3) | [mid](04-sad-goodbyes.mid) | Sad | A minor | 4/4 | 64 BPM | 1:05 | Intro · A · B · A″ |
+| 5 | [05-nostalgic-summer-evenings.mp3](audio/05-nostalgic-summer-evenings.mp3) | [mid](05-nostalgic-summer-evenings.mid) | Nostalgic | D major | 3/4 | 82 BPM | 0:38 | Intro · A · B · A″ |
+| 6 | [06-nostalgic-old-house.mp3](audio/06-nostalgic-old-house.mp3) | [mid](06-nostalgic-old-house.mid) | Nostalgic | Eb major | 3/4 | 83 BPM | 0:37 | Intro · A · B · A″ |
+| 7 | [07-romantic-anna.mp3](audio/07-romantic-anna.mp3) | [mid](07-romantic-anna.mid) | Romantic | Ab major | 3/4 | 78 BPM | 0:40 | Intro · A · B · A″ |
+| 8 | [08-romantic-anniversary.mp3](audio/08-romantic-anniversary.mp3) | [mid](08-romantic-anniversary.mid) | Romantic | F major | 3/4 | 70 BPM | 0:44 | Intro · A · B · A″ |
+| 9 | [09-dreamy-stars.mp3](audio/09-dreamy-stars.mp3) | [mid](09-dreamy-stars.mid) | Dreamy | F major | 4/4 | 71 BPM | 0:58 | Intro · A · B · A″ |
+| 10 | [10-dreamy-moon-sea.mp3](audio/10-dreamy-moon-sea.mp3) | [mid](10-dreamy-moon-sea.mid) | Dreamy | C major | 3/4 | 71 BPM | 0:44 | Intro · A · B · A″ |
+| 11 | [11-hopeful-journey-arjun.mp3](audio/11-hopeful-journey-arjun.mp3) | [mid](11-hopeful-journey-arjun.mid) | Hopeful | A major | 4/4 | 99 BPM | 0:42 | Intro · A · B · A″ |
+| 12 | [12-hopeful-new-beginning.mp3](audio/12-hopeful-new-beginning.mp3) | [mid](12-hopeful-new-beginning.mid) | Hopeful | F major | 4/4 | 97 BPM | 0:43 | Intro · A · B · A″ |
+| 13 | [13-long-happy-birthday-maya.mp3](audio/13-long-happy-birthday-maya.mp3) | [mid](13-long-happy-birthday-maya.mid) | Happy | C major | 4/4 | 119 BPM | 0:51 | Intro · A · B · A′ |
+| 14 | [14-long-nostalgic-summer-evenings.mp3](audio/14-long-nostalgic-summer-evenings.mp3) | [mid](14-long-nostalgic-summer-evenings.mid) | Nostalgic | D major | 3/4 | 82 BPM | 0:55 | Intro · A · B · A′ |
 
 ---
 
 ## 1. Maya's Birthday Song — Happy
 
 **Input:** “Happy Birthday, Maya! I hope this year brings you beautiful memories.”  
-**File:** [01-happy-birthday-maya.mid](01-happy-birthday-maya.mid)  
+**Audio:** [audio/01-happy-birthday-maya.mp3](audio/01-happy-birthday-maya.mp3) · **MIDI:** [01-happy-birthday-maya.mid](01-happy-birthday-maya.mid)  
 **Key / meter / tempo:** C major, 4/4, 119 BPM (ritardando at the end)  
 **Notes:** 51 melody, 171 accompaniment
 
@@ -80,7 +81,7 @@ C major, 4/4 at 119 BPM. Form: Intro · A · B · A″. Happy: bright major harm
 ## 2. For Rohan — Happy
 
 **Input:** “Congratulations on the new job, Rohan!”  
-**File:** [02-happy-congrats-rohan.mid](02-happy-congrats-rohan.mid)  
+**Audio:** [audio/02-happy-congrats-rohan.mp3](audio/02-happy-congrats-rohan.mp3) · **MIDI:** [02-happy-congrats-rohan.mid](02-happy-congrats-rohan.mid)  
 **Key / meter / tempo:** C major, 4/4, 116 BPM (ritardando at the end)  
 **Notes:** 51 melody, 215 accompaniment
 
@@ -113,7 +114,7 @@ C major, 4/4 at 116 BPM. Form: Intro · A · B · A″. Happy: bright major harm
 ## 3. For Grandpa — Sad
 
 **Input:** “I miss you every single day, Grandpa.”  
-**File:** [03-sad-miss-you-grandpa.mid](03-sad-miss-you-grandpa.mid)  
+**Audio:** [audio/03-sad-miss-you-grandpa.mp3](audio/03-sad-miss-you-grandpa.mp3) · **MIDI:** [03-sad-miss-you-grandpa.mid](03-sad-miss-you-grandpa.mid)  
 **Key / meter / tempo:** D minor, 3/4, 69 BPM (ritardando at the end)  
 **Notes:** 42 melody, 101 accompaniment
 
@@ -146,7 +147,7 @@ D minor, 3/4 at 69 BPM. Form: Intro · A · B · A″. Sad: minor key with a rai
 ## 4. Some goodbyes are harder — Sad
 
 **Input:** “Some goodbyes are harder than others.”  
-**File:** [04-sad-goodbyes.mid](04-sad-goodbyes.mid)  
+**Audio:** [audio/04-sad-goodbyes.mp3](audio/04-sad-goodbyes.mp3) · **MIDI:** [04-sad-goodbyes.mid](04-sad-goodbyes.mid)  
 **Key / meter / tempo:** A minor, 4/4, 64 BPM (ritardando at the end)  
 **Notes:** 50 melody, 125 accompaniment
 
@@ -179,7 +180,7 @@ A minor, 4/4 at 64 BPM. Form: Intro · A · B · A″. Sad: minor key with a rai
 ## 5. Remember those summer evenings — Nostalgic
 
 **Input:** “Remember those summer evenings back home?”  
-**File:** [05-nostalgic-summer-evenings.mid](05-nostalgic-summer-evenings.mid)  
+**Audio:** [audio/05-nostalgic-summer-evenings.mp3](audio/05-nostalgic-summer-evenings.mp3) · **MIDI:** [05-nostalgic-summer-evenings.mid](05-nostalgic-summer-evenings.mid)  
 **Key / meter / tempo:** D major, 3/4, 82 BPM (ritardando at the end)  
 **Notes:** 49 melody, 106 accompaniment
 
@@ -212,7 +213,7 @@ D major, 3/4 at 82 BPM. Form: Intro · A · B · A″. Nostalgic: major key soft
 ## 6. For Amma's — Nostalgic
 
 **Input:** “Our old house, the smell of rain, Amma's kitchen.”  
-**File:** [06-nostalgic-old-house.mid](06-nostalgic-old-house.mid)  
+**Audio:** [audio/06-nostalgic-old-house.mp3](audio/06-nostalgic-old-house.mp3) · **MIDI:** [06-nostalgic-old-house.mid](06-nostalgic-old-house.mid)  
 **Key / meter / tempo:** Eb major, 3/4, 83 BPM (ritardando at the end)  
 **Notes:** 46 melody, 116 accompaniment
 
@@ -245,7 +246,7 @@ Eb major, 3/4 at 83 BPM. Form: Intro · A · B · A″. Nostalgic: major key sof
 ## 7. For Anna — Romantic
 
 **Input:** “I love you more every day, Anna.”  
-**File:** [07-romantic-anna.mid](07-romantic-anna.mid)  
+**Audio:** [audio/07-romantic-anna.mp3](audio/07-romantic-anna.mp3) · **MIDI:** [07-romantic-anna.mid](07-romantic-anna.mid)  
 **Key / meter / tempo:** Ab major, 3/4, 78 BPM (ritardando at the end)  
 **Notes:** 49 melody, 129 accompaniment
 
@@ -278,7 +279,7 @@ Ab major, 3/4 at 78 BPM. Form: Intro · A · B · A″. Romantic: warm major har
 ## 8. Happy anniversary, my darling — Romantic
 
 **Input:** “Happy anniversary, my darling.”  
-**File:** [08-romantic-anniversary.mid](08-romantic-anniversary.mid)  
+**Audio:** [audio/08-romantic-anniversary.mp3](audio/08-romantic-anniversary.mp3) · **MIDI:** [08-romantic-anniversary.mid](08-romantic-anniversary.mid)  
 **Key / meter / tempo:** F major, 3/4, 70 BPM (ritardando at the end)  
 **Notes:** 49 melody, 112 accompaniment
 
@@ -311,7 +312,7 @@ F major, 3/4 at 70 BPM. Form: Intro · A · B · A″. Romantic: warm major harm
 ## 9. Under the stars we — Dreamy
 
 **Input:** “Under the stars we drift away.”  
-**File:** [09-dreamy-stars.mid](09-dreamy-stars.mid)  
+**Audio:** [audio/09-dreamy-stars.mp3](audio/09-dreamy-stars.mp3) · **MIDI:** [09-dreamy-stars.mid](09-dreamy-stars.mid)  
 **Key / meter / tempo:** F major, 4/4, 71 BPM (ritardando at the end)  
 **Notes:** 47 melody, 134 accompaniment
 
@@ -344,7 +345,7 @@ F major, 4/4 at 71 BPM. Form: Intro · A · B · A″. Dreamy: major-7th harmony
 ## 10. A quiet night, the — Dreamy
 
 **Input:** “A quiet night, the moon over the sea.”  
-**File:** [10-dreamy-moon-sea.mid](10-dreamy-moon-sea.mid)  
+**Audio:** [audio/10-dreamy-moon-sea.mp3](audio/10-dreamy-moon-sea.mp3) · **MIDI:** [10-dreamy-moon-sea.mid](10-dreamy-moon-sea.mid)  
 **Key / meter / tempo:** C major, 3/4, 71 BPM (ritardando at the end)  
 **Notes:** 42 melody, 102 accompaniment
 
@@ -377,7 +378,7 @@ C major, 3/4 at 71 BPM. Form: Intro · A · B · A″. Dreamy: major-7th harmony
 ## 11. For Arjun — Hopeful
 
 **Input:** “Good luck on your new journey, Arjun!”  
-**File:** [11-hopeful-journey-arjun.mid](11-hopeful-journey-arjun.mid)  
+**Audio:** [audio/11-hopeful-journey-arjun.mp3](audio/11-hopeful-journey-arjun.mp3) · **MIDI:** [11-hopeful-journey-arjun.mid](11-hopeful-journey-arjun.mid)  
 **Key / meter / tempo:** A major, 4/4, 99 BPM (ritardando at the end)  
 **Notes:** 50 melody, 209 accompaniment
 
@@ -410,7 +411,7 @@ A major, 4/4 at 99 BPM. Form: Intro · A · B · A″. Hopeful: major key with r
 ## 12. Tomorrow is a new — Hopeful
 
 **Input:** “Tomorrow is a new beginning.”  
-**File:** [12-hopeful-new-beginning.mid](12-hopeful-new-beginning.mid)  
+**Audio:** [audio/12-hopeful-new-beginning.mp3](audio/12-hopeful-new-beginning.mp3) · **MIDI:** [12-hopeful-new-beginning.mid](12-hopeful-new-beginning.mid)  
 **Key / meter / tempo:** F major, 4/4, 97 BPM (ritardando at the end)  
 **Notes:** 57 melody, 157 accompaniment
 
@@ -443,7 +444,7 @@ F major, 4/4 at 97 BPM. Form: Intro · A · B · A″. Hopeful: major key with r
 ## 13. Maya's Birthday Song — Happy
 
 **Input:** “Happy Birthday, Maya! I hope this year brings you beautiful memories.”  
-**File:** [13-long-happy-birthday-maya.mid](13-long-happy-birthday-maya.mid)  
+**Audio:** [audio/13-long-happy-birthday-maya.mp3](audio/13-long-happy-birthday-maya.mp3) · **MIDI:** [13-long-happy-birthday-maya.mid](13-long-happy-birthday-maya.mid)  
 **Key / meter / tempo:** C major, 4/4, 119 BPM (ritardando at the end)  
 **Notes:** 80 melody, 267 accompaniment
 
@@ -484,7 +485,7 @@ C major, 4/4 at 119 BPM. Form: Intro · A · B · A′. Happy: bright major harm
 ## 14. Remember those summer evenings — Nostalgic
 
 **Input:** “Remember those summer evenings back home?”  
-**File:** [14-long-nostalgic-summer-evenings.mid](14-long-nostalgic-summer-evenings.mid)  
+**Audio:** [audio/14-long-nostalgic-summer-evenings.mp3](audio/14-long-nostalgic-summer-evenings.mp3) · **MIDI:** [14-long-nostalgic-summer-evenings.mid](14-long-nostalgic-summer-evenings.mid)  
 **Key / meter / tempo:** D major, 3/4, 82 BPM (ritardando at the end)  
 **Notes:** 73 melody, 158 accompaniment
 
