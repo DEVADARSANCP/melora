@@ -50,7 +50,9 @@ export function compose(request: ComposeRequest): Composition {
   const length = request.length ?? 'medium';
   const instrument = request.instrument ?? 'piano';
 
-  const seed = hashString(`${text.trim().toLowerCase()}|${mood}|${length}|${request.variation ?? 0}`);
+  // Length is deliberately not part of the seed: a longer version is the same
+  // piece (same key, tempo, motif, opening phrases) extended, not a new one.
+  const seed = hashString(`${text.trim().toLowerCase()}|${mood}|${request.variation ?? 0}`);
   const rng = createRng(seed);
 
   // Parameters
