@@ -45,11 +45,30 @@ export function composeTheme(request: ComposeRequest): Composition {
 
   // Voices
   const melody = composeMelody(key, profile, beatsPerBar, chordAt, form, { A: motifA, B: motifB }, rng.fork('melody'));
-  const accompaniment = composeAccompaniment(spans, form, profile, beatsPerBar, melody, rng.fork('accompaniment'));
+  // Climactic phrases may double the tune an octave below (a fuller right hand).
+  const doubled = profile.melody.octaveClimax
+    ? melody
+        .filter((m) => form.phrases[m.phraseIndex].intensity >= 0.7 && m.pitch - 12 >= 55)
+        .map((m) => ({ ...m, pitch: m.pitch - 12 }))
+    : [];
+  const accompaniment = composeAccompaniment(
+    spans,
+    form,
+    profile,
+    beatsPerBar,
+    [...melody, ...doubled],
+    rng.fork('accompaniment'),
+  );
 
   // Performance
+  const doubledEvents = expressMelody(doubled, form, profile, beatsPerBar, rng.fork('dyn-doubled')).map((n) => ({
+    ...n,
+    velocity: Math.max(25, n.velocity - 10),
+    part: 'doubling' as const,
+  }));
   const notes = [
     ...expressMelody(melody, form, profile, beatsPerBar, rng.fork('dyn-melody')),
+    ...doubledEvents,
     ...expressAccompaniment(accompaniment.notes, form, profile, beatsPerBar, rng.fork('dyn-accomp')),
   ].sort((a, b) => a.start - b.start || a.pitch - b.pitch);
 

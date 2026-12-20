@@ -15,7 +15,7 @@
 import type { Mode, Mood } from './types';
 import type { Density } from './rhythm';
 
-export type AccompanimentPattern = 'alberti' | 'arpeggio' | 'block' | 'pulse' | 'waltz';
+export type AccompanimentPattern = 'alberti' | 'arpeggio' | 'block' | 'pulse' | 'waltz' | 'sweep' | 'anthem';
 export type ContourShape = 'arch' | 'rise' | 'fall' | 'wave' | 'valley';
 
 export interface MoodProfile {
@@ -44,10 +44,16 @@ export interface MoodProfile {
     /** Allow 7ths/9ths of the chord on strong beats (colour tones). */
     colorTones: boolean;
     contours: ContourShape[];
+    /** Opening leap sizes in scale steps (default 3–4: a 4th or 5th). */
+    openingLeaps?: number[];
+    /** Double the melody an octave below in the climactic phrases. */
+    octaveClimax?: boolean;
   };
   accompaniment: {
     patterns4: AccompanimentPattern[];
     patterns3: AccompanimentPattern[];
+    /** Texture for the climactic phrases (contrast and return), if different. */
+    climax?: AccompanimentPattern;
   };
   dynamics: { melody: number; accompaniment: number };
   /** Plain-language summary used in the composition description. */
@@ -328,6 +334,55 @@ export const MOODS: Record<Mood, MoodProfile> = {
     dynamics: { melody: 78, accompaniment: 56 },
     character: 'major key with rising IV–V–vi motion, steady pulse, melodies that climb towards their peak',
   },
+  epic: {
+    id: 'epic',
+    label: 'Epic',
+    mode: 'major',
+    tonics: [10, 3, 0, 5, 2],
+    tempo: [66, 78],
+    meters: [
+      [4, 5],
+      [3, 1],
+    ],
+    progressions: {
+      antecedent: [
+        ['I', 'IV', 'I', 'V'],
+        ['I', 'bVII', 'IV', 'V'],
+        ['I', 'IV', 'vi', 'Vsus4 V'],
+        ['I', 'V', 'IV', 'V'],
+      ],
+      consequent: [
+        ['I', 'IV', 'I V', 'I'],
+        ['I', 'bVII', 'IV V', 'I'],
+        ['I', 'IV', 'ii Vsus4', 'I'],
+        ['I', 'V', 'IV V', 'I'],
+      ],
+      contrast: [
+        ['IV', 'I', 'bVI', 'V'],
+        ['vi', 'IV', 'bVII', 'V'],
+        ['IV', 'bVI', 'bVII', 'Vsus4 V'],
+      ],
+    },
+    melody: {
+      density: [
+        ['low', 3],
+        ['mid', 2],
+        ['high', 0.2],
+      ],
+      center: 70,
+      range: [60, 82],
+      leapiness: 0.85,
+      legato: 0.97,
+      colorTones: false,
+      contours: ['rise', 'arch'],
+      openingLeaps: [4, 5, 7],
+      octaveClimax: true,
+    },
+    accompaniment: { patterns4: ['sweep'], patterns3: ['sweep'], climax: 'anthem' },
+    dynamics: { melody: 74, accompaniment: 54 },
+    character:
+      'broad major-key hymn with grand ♭VII and ♭VI colour chords, slow tempo, a melody that opens with wide leaps of wonder, sweeping broken chords that grow into octave-doubled climaxes',
+  },
 };
 
-export const MOOD_LIST: Mood[] = ['happy', 'sad', 'nostalgic', 'romantic', 'dreamy', 'hopeful'];
+export const MOOD_LIST: Mood[] = ['happy', 'sad', 'nostalgic', 'romantic', 'dreamy', 'hopeful', 'epic'];

@@ -144,6 +144,34 @@ function renderPattern(
       for (let beat = 1; beat < duration; beat++) voicing.forEach((p) => add(p, beat, 0.8, -9));
       break;
     }
+    case 'sweep': {
+      // Wide broken chord: root, fifth, octave, then the chord tones above,
+      // rising in eighths and turning back — an open, orchestral spread.
+      const chordPcs = new Set(voicing.map(pc));
+      const fifth = bass + 7;
+      const spread = [bass, ...(chordPcs.has(pc(fifth)) ? [fifth] : []), bass + 12];
+      const top = voicing.filter((p) => p > bass + 12);
+      const tones = [...spread, ...(top.length ? top : voicing.map((p) => p + 12).filter((p) => p > bass + 12).slice(0, 2))];
+      const count = Math.round(duration / 0.5);
+      for (let k = 0; k < count; k++) {
+        const idx = arpeggioIndex(k, tones.length);
+        if (idx === 0) add(bass, k * 0.5, k === 0 ? duration : 0.48, 6, true);
+        else add(tones[idx], k * 0.5, 0.48, k % 2 === 0 ? -1 : -6);
+      }
+      break;
+    }
+    case 'anthem': {
+      // Octave bass held under full chords struck on the strong beats.
+      add(bass, 0, duration * 0.98, 8, true);
+      if (bass - 12 >= 28) add(bass - 12, 0, duration * 0.98, 4, true);
+      const hits = duration >= 4 ? [0, 2, 3] : duration === 3 ? [0, 1, 2] : [0];
+      hits.forEach((beat, i) => {
+        const next = hits[i + 1] ?? duration;
+        if (beat >= duration) return;
+        voicing.forEach((p) => add(p, beat, (next - beat) * 0.95, beat === 0 ? 0 : -7));
+      });
+      break;
+    }
     case 'final': {
       add(bass, 0, duration, 6, true);
       if (bass - 12 >= 28) add(bass - 12, 0, duration, 2, true);
@@ -154,7 +182,7 @@ function renderPattern(
   return notes;
 }
 
-const PEDALLED = new Set<AccompanimentPattern | 'final'>(['arpeggio', 'waltz', 'block', 'final']);
+const PEDALLED = new Set<AccompanimentPattern | 'final'>(['arpeggio', 'waltz', 'block', 'sweep', 'anthem', 'final']);
 
 export function composeAccompaniment(
   spans: ChordSpan[],
@@ -179,8 +207,15 @@ export function composeAccompaniment(
 
   for (const span of spans) {
     const phrase = sectionOfBar(span.bar);
+    const climactic = profile.accompaniment.climax && phrase && phrase.intensity >= 0.7;
     const pattern: AccompanimentPattern | 'final' =
-      span.bar === lastBar ? 'final' : phrase?.motif === 'B' ? patternB : patternA;
+      span.bar === lastBar
+        ? 'final'
+        : climactic
+          ? profile.accompaniment.climax!
+          : phrase?.motif === 'B'
+            ? patternB
+            : patternA;
 
     const overlapping = melody.filter((m) => m.start < span.start + span.duration && m.start + m.duration > span.start);
     const melodyFloor = overlapping.length ? Math.min(...overlapping.map((m) => m.pitch)) : 72;

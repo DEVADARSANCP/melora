@@ -6,14 +6,15 @@
  * all convert beats → time using `tempo` and `tempoMap`.
  */
 
-export type Mood = 'happy' | 'sad' | 'nostalgic' | 'romantic' | 'dreamy' | 'hopeful';
+export type Mood = 'happy' | 'sad' | 'nostalgic' | 'romantic' | 'dreamy' | 'hopeful' | 'epic';
 
 export type Mode = 'major' | 'minor';
 
 /** Instruments the data model understands. Only piano is rendered in the MVP. */
 export type InstrumentId = 'piano' | 'violin';
 
-export type PartId = 'melody' | 'accompaniment';
+/** 'doubling' = the melody doubled an octave below (right hand, climaxes). */
+export type PartId = 'melody' | 'accompaniment' | 'doubling';
 
 export type CompositionLength = 'short' | 'medium' | 'long';
 

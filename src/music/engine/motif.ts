@@ -91,7 +91,7 @@ export function createMotif(
   // An opening leap (a 4th or 5th) gives the motif a recognisable gesture;
   // the melody stage always recovers from it by step.
   if (shape !== 'fall' && intervals.length >= 2 && rng.chance(profile.melody.leapiness)) {
-    intervals[0] = rng.pick([3, 4]);
+    intervals[0] = rng.pick(profile.melody.openingLeaps ?? [3, 4]);
     intervals[1] = -1;
   }
   return { rhythm, intervals, shape };

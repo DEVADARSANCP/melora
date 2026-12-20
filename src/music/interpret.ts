@@ -32,6 +32,7 @@ const MOOD_WORDS: Record<Mood, string[]> = {
   romantic: ['love', 'darling', 'heart', 'forever', 'kiss', 'together', 'beloved', 'valentine', 'sweetheart', 'anniversary', 'marry', 'wedding', 'romance', 'yours'],
   dreamy: ['dream', 'dreams', 'stars', 'night', 'moon', 'sky', 'clouds', 'float', 'wonder', 'sleep', 'magic', 'ocean', 'drift'],
   hopeful: ['hope', 'future', 'tomorrow', 'believe', 'new', 'begin', 'beginning', 'journey', 'grow', 'rise', 'strong', 'light', 'wish', 'luck', 'good luck', 'encourage', 'you can'],
+  epic: ['epic', 'adventure', 'wonder', 'legend', 'legendary', 'majestic', 'glory', 'brave', 'hero', 'heroes', 'victory', 'discover', 'kingdom', 'mountain', 'mountains', 'sky', 'giants', 'ancient', 'triumph'],
 };
 
 const OCCASIONS: [string, string[]][] = [
@@ -94,7 +95,7 @@ function findFocusWord(text: string): { word: string; isName: boolean } | null {
 
 export function suggestMood(text: string): Mood {
   const lower = ` ${text.toLowerCase()} `;
-  const scores: Record<Mood, number> = { happy: 0, sad: 0, nostalgic: 0, romantic: 0, dreamy: 0, hopeful: 0 };
+  const scores: Record<Mood, number> = { happy: 0, sad: 0, nostalgic: 0, romantic: 0, dreamy: 0, hopeful: 0, epic: 0 };
   for (const [mood, words] of Object.entries(MOOD_WORDS) as [Mood, string[]][]) {
     for (const word of words) {
       const re = new RegExp(`[^a-z]${word.replace(/ /g, '\\s+')}[^a-z]`, 'g');
