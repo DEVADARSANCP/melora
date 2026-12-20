@@ -15,23 +15,31 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - [x] Header nav; **Get Started → Create**; no Sign In in MVP
 - [x] Honest placeholder pages (each names the milestone that delivers it)
 
-### M1 — Composition engine (no UI) ← current
-- [~] Data model: notes, chords, sections, tempo map, pedal (beats, not seconds)
-- [~] Seeded RNG: same input → same composition
-- [~] Theory: scales, keys, Roman-numeral chord parser (borrowed + secondary chords)
-- [~] Text interpretation: mood suggestion, name/focus word, syllables, stress
-- [~] Mood profiles: happy, sad, nostalgic, romantic, dreamy, hopeful
-- [~] Form: periods (antecedent/consequent), contrast B section, return
-- [~] Harmony: phrase progressions with half and authentic cadences
-- [~] Motif: rhythm from the focus word, contour shapes
-- [~] Motif development: repetition, sequence, varied ending, fragmentation, inversion
-- [~] Melody: chord tones on strong beats, passing/neighbour tones, leap recovery, range
-- [~] Accompaniment: alberti, arpeggio, block, pulse, waltz; voice-led voicings; bass
-- [~] Expression: phrase dynamics, closing ritardando, sustain pedal
-- [ ] MIDI export (`@tonejs/midi`)
-- [ ] Vitest tests for musical properties
-- [ ] Sample MIDI files for every mood (`npm run samples`)
-- [ ] **Listening review with the user** before moving on
+### M1 — Composition engine (no UI)
+- [x] Data model: notes, chords, sections, tempo map, pedal (beats, not seconds)
+- [x] Seeded RNG: same input → same composition
+- [x] Theory: scales, keys, Roman-numeral chord parser (borrowed + secondary chords)
+- [x] Text interpretation: mood suggestion, name/focus word, syllables, stress
+- [x] Mood profiles: happy, sad, nostalgic, romantic, dreamy, hopeful
+- [x] Form: periods (antecedent/consequent), contrast B section, return
+- [x] Harmony: phrase progressions with half and authentic cadences
+- [x] Motif: rhythm from the focus word, contour shapes
+- [x] Motif development: repetition, sequence, varied ending, fragmentation, inversion
+- [x] Melody: chord tones on strong beats, passing/neighbour tones, leap recovery, range
+- [x] Accompaniment: alberti, arpeggio, block, pulse, waltz; voice-led voicings; bass
+- [x] Expression: phrase dynamics, closing ritardando, sustain pedal
+- [x] MIDI export (`@tonejs/midi`)
+- [x] Vitest tests for musical properties (38 tests, 144 generated pieces)
+- [x] Sample MIDI files for every mood (`npm run samples`, 14 files)
+- [ ] **Listening review with the user** before moving on ← current
+
+#### Engine ideas parked until after the listening review
+- [ ] Candidate search: generate several phrase options and score them
+- [ ] Pickup (anacrusis) notes into phrases
+- [ ] Bass passing tones and inversions (smoother bass lines)
+- [ ] Ornaments in the return phrase (turns, appoggiaturas)
+- [ ] Imperfect cadences (ending on 3̂) for variety in non-final phrases
+- [ ] Smaller leaps across phrase boundaries
 
 ### M2 — Playback + Virtual Piano
 - [ ] Tone.js sampled piano (Salamander), lazy-loaded with a loading state
