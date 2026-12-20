@@ -31,7 +31,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - [x] MIDI export (`@tonejs/midi`)
 - [x] Vitest tests for musical properties (38 tests, 144 generated pieces)
 - [x] Sample MIDI files for every mood (`npm run samples`, 14 files)
-- [ ] **Listening review with the user** before moving on ← current
+- [x] Listening review: sounds beautiful and fits the moods, but the goal is for the music to *speak the words* → M1.5
 
 #### Engine ideas parked until after the listening review
 - [ ] Candidate search: generate several phrase options and score them
@@ -40,6 +40,23 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - [ ] Ornaments in the return phrase (turns, appoggiaturas)
 - [ ] Imperfect cadences (ending on 3̂) for variety in non-final phrases
 - [ ] Smaller leaps across phrase boundaries
+
+### M1.5 — Speaking through instruments ← current
+The core idea: the listener hears the user's exact words through the instruments.
+No singing or spoken voice; exact words only (no repeats, no added lyrics).
+
+- [x] Prosody: phrases, syllables, dictionary stress, sentence stress, phrase types
+- [x] Speech rhythm: one note per syllable, stress-timed, accent on strong beats, breaths
+- [x] Speech intonation: falling statements, rising questions, open wh-questions, commas
+- [x] Harmonisation under the speech melody (Viterbi over the mood's chords)
+- [x] MIDI lyric events; speech tests; speech samples; `npm run render` for any text
+- [ ] **Listening review** of speech samples and the Bleachers lyric test
+- [ ] Talking-piano layer: rebuild the spectrum of a hidden synthetic voice from
+      piano notes, aligned to the melody's syllable timing (optional mix-in layer)
+- [ ] Wider pitch accents on long phrases (avoid reciting-tone see-saws)
+- [ ] Phrase-level variety: not every line of a long text ending on V7
+- [ ] Optional user-supplied chord progression
+- [ ] Melody on a more voice-like instrument (violin/cello) over piano
 
 ### M2 — Playback + Virtual Piano
 - [ ] Tone.js sampled piano (Salamander), lazy-loaded with a loading state
