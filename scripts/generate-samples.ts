@@ -28,6 +28,9 @@ const SAMPLES: (ComposeRequest & { slug: string })[] = [
   { slug: 'hopeful-proud', mood: 'hopeful', text: 'I am so proud of you. Good luck on your new journey, Arjun!' },
   { slug: 'sad-thank-you-grandma', mood: 'sad', text: 'Thank you for everything, Grandma. I will always remember you.' },
   { slug: 'theme-happy-birthday-maya', mood: 'happy', setting: 'theme', text: 'Happy Birthday, Maya! I hope this year brings you beautiful memories.' },
+  { slug: 'theme-epic-world-of-wonder', mood: 'epic', setting: 'theme', length: 'long', text: 'A world of wonder' },
+  { slug: 'theme-epic-world-of-wonder-v2', mood: 'epic', setting: 'theme', length: 'long', variation: 1, text: 'A world of wonder' },
+  { slug: 'theme-epic-mountains', mood: 'epic', setting: 'theme', length: 'long', text: 'The mountains remember the brave' },
 ];
 
 const LISTEN_FOR_SPEECH = 'the rhythm and rise-and-fall of the spoken message in the melody; questions ending open, statements ending home.';
@@ -38,6 +41,7 @@ const LISTEN_FOR: Record<string, string> = {
   romantic: 'the secondary dominant (III7 → vi) and yearning leaps that turn back by step; often in 3/4.',
   dreamy: 'major-7th chords and the Lydian-coloured II chord, high and pedalled, slow.',
   hopeful: 'rising IV–V–vi motion and lines that climb toward their peak before resolving.',
+  epic: 'the opening leap of wonder, the grand ♭VI and ♭VII chords in the middle, and the right hand doubling the tune in octaves over a big octave bass at the climax.',
 };
 
 mkdirSync(OUT, { recursive: true });

@@ -46,6 +46,9 @@ sustain pedal, phrase dynamics and a closing ritardando.
 | 8 | [08-hopeful-proud.mp3](audio/08-hopeful-proud.mp3) | [mid](08-hopeful-proud.mid) | Hopeful | A major | 4/4 | 97 BPM | 0:15 | Intro · “I am so proud of you” · “Good luck on your new journey” · “Arjun” |
 | 9 | [09-sad-thank-you-grandma.mp3](audio/09-sad-thank-you-grandma.mp3) | [mid](09-sad-thank-you-grandma.mid) | Sad | C minor | 3/4 | 65 BPM | 0:20 | Intro · “Thank you for everything” · “Grandma” · “I will always remember you” |
 | 10 | [10-theme-happy-birthday-maya.mp3](audio/10-theme-happy-birthday-maya.mp3) | [mid](10-theme-happy-birthday-maya.mid) | Happy | C major | 4/4 | 119 BPM | 0:35 | Intro · A · B · A″ |
+| 11 | [11-theme-epic-world-of-wonder.mp3](audio/11-theme-epic-world-of-wonder.mp3) | [mid](11-theme-epic-world-of-wonder.mid) | Epic | C major | 4/4 | 67 BPM | 1:30 | Intro · A · B · A′ |
+| 12 | [12-theme-epic-world-of-wonder-v2.mp3](audio/12-theme-epic-world-of-wonder-v2.mp3) | [mid](12-theme-epic-world-of-wonder-v2.mid) | Epic | Bb major | 4/4 | 72 BPM | 1:24 | Intro · A · B · A′ |
+| 13 | [13-theme-epic-mountains.mp3](audio/13-theme-epic-mountains.mp3) | [mid](13-theme-epic-mountains.mid) | Epic | Bb major | 4/4 | 71 BPM | 1:25 | Intro · A · B · A′ |
 
 ---
 
@@ -276,3 +279,126 @@ C major, 4/4 at 119 BPM. Form: Intro · A · B · A″. Happy: bright major harm
 | 15 |  | V (G) | D4 E4 D4 E4 |
 | 16 |  | IV (F) → V7 (G7) | F4 G4 A4 B4 D5 |
 | 17 |  | I (C) | C5 |
+
+---
+
+## 11. A world of wonder — Epic (instrumental theme, for comparison)
+
+**Input:** “A world of wonder”  
+**Audio:** [audio/11-theme-epic-world-of-wonder.mp3](audio/11-theme-epic-world-of-wonder.mp3) · **MIDI:** [11-theme-epic-world-of-wonder.mid](11-theme-epic-world-of-wonder.mid)  
+**Key / meter / tempo:** C major, 4/4, 67 BPM (ritardando at the end)  
+**Notes:** 81 melody, 226 accompaniment
+
+C major, 4/4 at 67 BPM. Form: Intro · A · B · A′. Epic: broad major-key hymn with grand ♭VII and ♭VI colour chords, slow tempo, a melody that opens with wide leaps of wonder, sweeping broken chords that grow into octave-doubled climaxes. The main motif's rhythm comes from “wonder” (2 syllables).
+
+*Listen for:* the opening leap of wonder, the grand ♭VI and ♭VII chords in the middle, and the right hand doubling the tune in octaves over a big octave bass at the climax.
+
+| Bar | Section | Chords | Melody |
+|---:|---|---|---|
+| 1 | **Intro** intro | I (C) | — |
+| 2 | **A** antecedent → half cadence | I (C) | E4 E5 C5 |
+| 3 |  | IV (F) | A4 A5 F5 A5 |
+| 4 |  | I (C) | C5 D5 E5 C5 |
+| 5 |  | V (G) | D5 |
+| 6 | **A** consequent → authentic cadence | I (C) | E4 E5 C5 |
+| 7 |  | IV (F) | A4 A5 F5 A5 |
+| 8 |  | I (C) → V (G) | C5 E5 D5 B4 |
+| 9 |  | I (C) | C5 |
+| 10 | **B** contrast → half cadence | IV (F) | F5 F4 G4 A4 B4 C5 |
+| 11 |  | bVI (Ab) | Ab5 G5 Ab5 Ab5 G5 Ab5 |
+| 12 |  | bVII (Bb) | Bb5 Bb4 D5 E5 |
+| 13 |  | Vsus4 (Gsus4) → V (G) | D5 |
+| 14 | **B** contrast → half cadence | IV (F) | F5 F4 G4 A4 B4 C5 |
+| 15 |  | I (C) | G5 F5 E5 G5 A5 G5 |
+| 16 |  | bVI (Ab) | Ab5 Ab4 C5 D5 |
+| 17 |  | V (G) | B4 |
+| 18 | **A′** antecedent → half cadence | I (C) | E4 E5 C5 |
+| 19 |  | IV (F) | A4 A5 F5 A5 |
+| 20 |  | I (C) | C5 D5 E5 C5 |
+| 21 |  | V (G) | D5 |
+| 22 | **A′** return → authentic cadence | I (C) | E4 E5 C5 |
+| 23 |  | IV (F) | A4 A5 F5 A5 |
+| 24 |  | I (C) → V (G) | C5 E5 D5 |
+| 25 |  | I (C) | C5 |
+
+---
+
+## 12. A world of wonder — Epic (instrumental theme, for comparison)
+
+**Input:** “A world of wonder”  
+**Audio:** [audio/12-theme-epic-world-of-wonder-v2.mp3](audio/12-theme-epic-world-of-wonder-v2.mp3) · **MIDI:** [12-theme-epic-world-of-wonder-v2.mid](12-theme-epic-world-of-wonder-v2.mid)  
+**Key / meter / tempo:** Bb major, 4/4, 72 BPM (ritardando at the end)  
+**Notes:** 71 melody, 226 accompaniment
+
+Bb major, 4/4 at 72 BPM. Form: Intro · A · B · A′. Epic: broad major-key hymn with grand ♭VII and ♭VI colour chords, slow tempo, a melody that opens with wide leaps of wonder, sweeping broken chords that grow into octave-doubled climaxes. The main motif's rhythm comes from “wonder” (2 syllables).
+
+*Listen for:* the opening leap of wonder, the grand ♭VI and ♭VII chords in the middle, and the right hand doubling the tune in octaves over a big octave bass at the climax.
+
+| Bar | Section | Chords | Melody |
+|---:|---|---|---|
+| 1 | **Intro** intro | I (Bb) | — |
+| 2 | **A** antecedent → half cadence | I (Bb) | F4 Bb4 F4 |
+| 3 |  | IV (Eb) | G4 Bb4 Bb4 |
+| 4 |  | I (Bb) | D5 F5 D5 Bb4 |
+| 5 |  | V (F) | C5 |
+| 6 | **A** consequent → authentic cadence | I (Bb) | F4 Bb4 F4 |
+| 7 |  | IV (Eb) | G4 Bb4 Bb4 |
+| 8 |  | I (Bb) → V (F) | D5 F5 F5 A5 |
+| 9 |  | I (Bb) | Bb5 |
+| 10 | **B** contrast → half cadence | vi (Gm) | G5 D5 Eb5 D5 D5 |
+| 11 |  | IV (Eb) | Eb5 Bb4 Eb5 D5 |
+| 12 |  | bVII (Ab) | C5 Ab4 C5 D5 |
+| 13 |  | V (F) | C5 |
+| 14 | **B** contrast → half cadence | IV (Eb) | G5 Eb5 F5 G5 Bb5 |
+| 15 |  | I (Bb) | D5 Eb5 F5 F5 |
+| 16 |  | bVI (Gb) | Gb5 Db5 Gb5 Eb5 |
+| 17 |  | V (F) | F5 |
+| 18 | **A′** antecedent → half cadence | I (Bb) | F4 Bb4 F4 |
+| 19 |  | IV (Eb) | G4 Bb4 Bb4 |
+| 20 |  | I (Bb) | D5 F5 G5 |
+| 21 |  | V (F) | F5 |
+| 22 | **A′** return → authentic cadence | I (Bb) | F4 Bb4 F4 |
+| 23 |  | IV (Eb) | G4 Bb4 Bb4 |
+| 24 |  | I (Bb) → V (F) | D5 A5 F5 A5 |
+| 25 |  | I (Bb) | Bb5 |
+
+---
+
+## 13. The mountains remember the — Epic (instrumental theme, for comparison)
+
+**Input:** “The mountains remember the brave”  
+**Audio:** [audio/13-theme-epic-mountains.mp3](audio/13-theme-epic-mountains.mp3) · **MIDI:** [13-theme-epic-mountains.mid](13-theme-epic-mountains.mid)  
+**Key / meter / tempo:** Bb major, 4/4, 71 BPM (ritardando at the end)  
+**Notes:** 69 melody, 226 accompaniment
+
+Bb major, 4/4 at 71 BPM. Form: Intro · A · B · A′. Epic: broad major-key hymn with grand ♭VII and ♭VI colour chords, slow tempo, a melody that opens with wide leaps of wonder, sweeping broken chords that grow into octave-doubled climaxes. The main motif's rhythm comes from “mountains” (2 syllables).
+
+*Listen for:* the opening leap of wonder, the grand ♭VI and ♭VII chords in the middle, and the right hand doubling the tune in octaves over a big octave bass at the climax.
+
+| Bar | Section | Chords | Melody |
+|---:|---|---|---|
+| 1 | **Intro** intro | I (Bb) | — |
+| 2 | **A** antecedent → half cadence | I (Bb) | F4 Bb4 F4 |
+| 3 |  | bVII (Ab) | Ab4 Eb5 C5 |
+| 4 |  | IV (Eb) | Eb5 Bb5 G5 Eb5 |
+| 5 |  | V (F) | F5 |
+| 6 | **A** consequent → authentic cadence | I (Bb) | F4 Bb4 F4 |
+| 7 |  | bVII (Ab) | Ab4 Eb5 C5 |
+| 8 |  | IV (Eb) → V (F) | Eb5 Bb5 A5 |
+| 9 |  | I (Bb) | Bb5 |
+| 10 | **B** contrast → half cadence | vi (Gm) | G5 D5 Eb5 D5 |
+| 11 |  | IV (Eb) | Eb5 Bb4 C5 Bb4 |
+| 12 |  | bVII (Ab) | C5 Ab4 C5 D5 |
+| 13 |  | V (F) | C5 |
+| 14 | **B** contrast → half cadence | IV (Eb) | G5 Eb5 F5 G5 |
+| 15 |  | I (Bb) | D5 Eb5 F5 D5 |
+| 16 |  | bVI (Gb) | Gb5 Db5 Gb5 Eb5 |
+| 17 |  | V (F) | F5 |
+| 18 | **A′** antecedent → half cadence | I (Bb) | F4 Bb4 F4 |
+| 19 |  | bVII (Ab) | Ab4 Eb5 C5 |
+| 20 |  | IV (Eb) | Eb5 Bb5 G5 Eb5 |
+| 21 |  | V (F) | F5 |
+| 22 | **A′** return → authentic cadence | I (Bb) | F4 Bb4 F4 |
+| 23 |  | bVII (Ab) | Ab4 Eb5 C5 |
+| 24 |  | IV (Eb) → V (F) | Eb5 Bb5 G5 A5 |
+| 25 |  | I (Bb) | Bb5 |
