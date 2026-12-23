@@ -18,6 +18,10 @@ export interface TalkNote {
   /** Seconds. */
   duration: number;
   velocity: number;
+  /** What the note is for (drawn and voiced differently). */
+  role?: 'melody' | 'chord' | 'speech';
+  /** The syllable this note says (melody notes, when the text is known). */
+  lyric?: string;
 }
 
 export interface TalkOptions {

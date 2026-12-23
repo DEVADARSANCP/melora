@@ -59,23 +59,45 @@ export function loadPiano(): Promise<Tone.Sampler> {
   return sampler;
 }
 
+/** Play one key now (the user pressing a key). */
+export async function playKey(pitch: number, velocity = 90): Promise<void> {
+  await Tone.start();
+  const piano = await loadPiano();
+  piano.triggerAttackRelease(Tone.Frequency(pitch, 'midi').toNote(), 1.2, undefined, velocity / 127);
+}
+
 /**
  * Render notes to audio without playing them (faster than real time).
  * Notes are held for their full duration (the pedal is written into them).
  */
 export async function renderPiano(notes: PlayableNote[], seconds: number, sampleRate = 44100): Promise<Float32Array> {
   const urls = await loadBuffers();
-  const rendered = await Tone.Offline(
-    () => {
-      const piano = new Tone.Sampler({ urls, release: 0.4 }).toDestination();
-      for (const n of notes) {
-        piano.triggerAttackRelease(Tone.Frequency(n.pitch, 'midi').toNote(), n.duration, n.start, n.velocity / 127);
-      }
-    },
-    seconds,
-    1,
-    sampleRate,
-  );
+  // Plain Web Audio offline rendering: each note is the nearest sample, re-pitched,
+  // with a velocity gain and a damper fade at its end.
+  const samples = Object.entries(urls).map(([name, buffer]) => ({
+    midi: Tone.Frequency(name).toMidi(),
+    buffer: buffer.get()!,
+  }));
+  const ctx = new OfflineAudioContext(1, Math.ceil(seconds * sampleRate), sampleRate);
+  const RELEASE = 0.12;
+  for (const n of notes) {
+    if (n.start >= seconds) continue;
+    const sample = samples.reduce((best, s) => (Math.abs(s.midi - n.pitch) < Math.abs(best.midi - n.pitch) ? s : best));
+    const source = ctx.createBufferSource();
+    source.buffer = sample.buffer;
+    source.playbackRate.value = Math.pow(2, (n.pitch - sample.midi) / 12);
+    const gain = ctx.createGain();
+    const v = n.velocity / 127;
+    const level = 0.08 + 0.92 * v * v;
+    const end = n.start + n.duration;
+    gain.gain.setValueAtTime(level, n.start);
+    gain.gain.setValueAtTime(level, end);
+    gain.gain.setTargetAtTime(0, end, RELEASE / 4);
+    source.connect(gain).connect(ctx.destination);
+    source.start(n.start);
+    source.stop(Math.min(end + RELEASE * 2, seconds));
+  }
+  const rendered = await ctx.startRendering();
   return rendered.getChannelData(0);
 }
 

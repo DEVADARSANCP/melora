@@ -11,6 +11,7 @@ import type { Composition, NoteEvent } from '../src/music';
 import { speechToPiano, type TalkNote } from '../src/music/talking/analyze';
 import { talkbox, type TalkboxOptions } from '../src/music/talking/talkbox';
 import { planCarrier } from '../src/music/talking/carrier';
+import { voiceMelody } from '../src/music/talking/melody';
 import { readWav, synthesizeSpeech } from './lib/speech-source';
 import { encodeMp3, loadPiano, renderComposition, RENDER_RATE } from './lib/render-audio';
 import { resample, spectralSimilarity } from './lib/similarity';
@@ -84,6 +85,15 @@ const variants: Record<string, TalkboxOptions> = {
 for (const [name, options] of Object.entries(variants)) {
   save(name, talkbox(speech, carrier, RENDER_RATE, options));
 }
+
+// Talk box with a melody that follows the words.
+const tune = voiceMelody(speech, RENDER_RATE);
+const melodyPlan = planCarrier(seconds, { melody: tune });
+const melodyCarrier = renderComposition(asComposition(melodyPlan.notes, melodyPlan.pedal), piano, { reverb: 0 });
+save('6-melody-alone', melodyCarrier.subarray(0, speech.length));
+save('7-talkbox-melody', talkbox(speech, melodyCarrier, RENDER_RATE));
+save('8-talkbox-melody-with-piano', talkbox(speech, melodyCarrier, RENDER_RATE, { dry: 0.12 }));
+console.log('melody:', tune.map((n) => `${n.pitch}@${n.start.toFixed(2)}`).join(' '));
 
 console.log(`“${text}” (${voice.split(' ')[1]}, ${seconds.toFixed(1)} s)\n`);
 for (const [name, score] of results) console.log(`${name.padEnd(24)} similarity to the voice ${score.toFixed(3)}`);

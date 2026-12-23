@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { speechToPiano, type TalkNote } from '../music/talking/analyze';
 import { talkbox } from '../music/talking/talkbox';
 import { planCarrier } from '../music/talking/carrier';
+import { voiceMelody } from '../music/talking/melody';
 import { talkingToMidi } from '../music/talking/midi';
 import { decodeVoice, type VoiceClip } from '../audio/decode';
-import { loadPiano, playBuffer, playNotes, renderPiano, stopAll, toAudioBuffer } from '../audio/piano';
+import { loadPiano, playBuffer, playKey, playNotes, renderPiano, stopAll, toAudioBuffer } from '../audio/piano';
 import { downloadBytes, encodeWav } from '../audio/wav';
-import { PianoRoll } from '../features/talking/PianoRoll';
+import { PianoView } from '../features/talking/PianoView';
 import { useRecorder } from '../features/talking/useRecorder';
 
 type Source = 'text' | 'record' | 'upload';
@@ -35,21 +36,24 @@ export function CreatePage() {
   const [voices, setVoices] = useState<string[]>([]);
   const [voice, setVoice] = useState('');
   const [rate, setRate] = useState(-2);
-  const [clip, setClip] = useState<(VoiceClip & { label: string }) | null>(null);
+  const [clip, setClip] = useState<(VoiceClip & { label: string; lyrics?: string[] }) | null>(null);
 
   const [method, setMethod] = useState<Method>('talkbox');
   const [tonic, setTonic] = useState(0);
   const [progression, setProgression] = useState('warm');
   const [chordSeconds, setChordSeconds] = useState(2);
   const [dry, setDry] = useState(0.08);
+  const [withMelody, setWithMelody] = useState(true);
+  const [expressiveness, setExpressiveness] = useState(1.4);
   const [frameRate, setFrameRate] = useState(16);
   const [maxNotes, setMaxNotes] = useState(10);
 
   const [talkAudio, setTalkAudio] = useState<Float32Array | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [playing, setPlaying] = useState<'piano' | 'voice' | null>(null);
+  const [playing, setPlaying] = useState<'piano' | 'tune' | 'voice' | null>(null);
   const endTimer = useRef<number | undefined>(undefined);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   const recorder = useRecorder((blob) => loadAudio(blob, 'Your recording'));
 
@@ -62,13 +66,33 @@ export function CreatePage() {
       })
       .catch(() => setVoices([]));
     loadPiano().catch(() => setError('Could not load the piano samples. Check your internet connection.'));
+    // /create?say=… fills in the words and makes the piano say them.
+    const say = new URLSearchParams(window.location.search).get('say');
+    if (say?.trim()) {
+      setText(say);
+      void speakText(say);
+    }
     return () => {
       stopAll();
       window.clearTimeout(endTimer.current);
     };
   }, []);
 
-  // What the piano plays under the words (talk box), or the struck keys (key strikes).
+  // The tune: one note per spoken syllable, following the voice's rise and fall.
+  const melody = useMemo(
+    () =>
+      clip && withMelody && method === 'talkbox'
+        ? voiceMelody(clip.samples, clip.sampleRate, {
+            key: { tonic, mode: 'major' },
+            progression: PROGRESSIONS[progression].chords,
+            chordSeconds,
+            expressiveness,
+            lyrics: clip.lyrics,
+          })
+        : [],
+    [clip, withMelody, method, tonic, progression, chordSeconds, expressiveness],
+  );
+  // What the piano plays: the tune over chords (talk box), or the struck keys (key strikes).
   const carrier = useMemo(
     () =>
       clip
@@ -76,9 +100,10 @@ export function CreatePage() {
             key: { tonic, mode: 'major' },
             progression: PROGRESSIONS[progression].chords,
             chordSeconds,
+            melody,
           })
         : null,
-    [clip, tonic, progression, chordSeconds],
+    [clip, tonic, progression, chordSeconds, melody],
   );
   const keyNotes = useMemo(
     () => (clip && method === 'keys' ? speechToPiano(clip.samples, clip.sampleRate, { frameRate, maxNotes }) : []),
@@ -110,14 +135,15 @@ export function CreatePage() {
     };
   }, [clip, carrier, method, dry]);
 
-  async function loadAudio(data: Blob | ArrayBuffer, label: string) {
+  async function loadAudio(data: Blob | ArrayBuffer, label: string, lyrics?: string[]) {
     setError(null);
     setBusy('Listening to the voice…');
     try {
       const decoded = await decodeVoice(data);
       stopAll();
       setPlaying(null);
-      setClip({ ...decoded, label });
+      setClip({ ...decoded, label, lyrics });
+      requestAnimationFrame(() => stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     } catch {
       setError('Could not read that audio. Try a WAV, MP3 or a new recording.');
     } finally {
@@ -125,26 +151,29 @@ export function CreatePage() {
     }
   }
 
-  async function speakText() {
-    if (!text.trim()) return;
+  async function speakText(words = text) {
+    if (!words.trim()) return;
     setError(null);
     setBusy('Reading your words…');
     try {
       const res = await fetch('/api/speak', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, voice: voice || undefined, rate }),
+        body: JSON.stringify({ text: words, voice: voice || undefined, rate }),
       });
       if (!res.ok) throw new Error(await res.text());
-      const trimmed = text.trim();
-      await loadAudio(await res.arrayBuffer(), `“${trimmed.slice(0, 60)}${trimmed.length > 60 ? '…' : ''}”`);
+      const trimmed = words.trim();
+      // The syllables of the text label the melody notes (the dictionary loads on demand).
+      const { analyzeProsody } = await import('../music/speech/prosody');
+      const lyrics = analyzeProsody(trimmed).flatMap((phrase) => phrase.syllables.map((syl) => syl.text));
+      await loadAudio(await res.arrayBuffer(), `“${trimmed.slice(0, 60)}${trimmed.length > 60 ? '…' : ''}”`, lyrics);
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : 'Speech failed.');
       setBusy(null);
     }
   }
 
-  async function play(what: 'piano' | 'voice') {
+  async function play(what: 'piano' | 'tune' | 'voice') {
     if (!clip) return;
     window.clearTimeout(endTimer.current);
     if (playing === what) {
@@ -155,6 +184,7 @@ export function CreatePage() {
     try {
       let seconds: number;
       if (what === 'voice') seconds = await playBuffer(clip.buffer);
+      else if (what === 'tune') seconds = await playNotes(carrier?.notes ?? []);
       else if (method === 'talkbox' && talkAudio) seconds = await playBuffer(toAudioBuffer(talkAudio, clip.sampleRate));
       else seconds = await playNotes(keyNotes);
       setPlaying(what);
@@ -258,7 +288,7 @@ export function CreatePage() {
                 </p>
               )}
               <button
-                onClick={speakText}
+                onClick={() => speakText()}
                 disabled={!!busy || !text.trim()}
                 className="w-full rounded-full bg-peach-300 px-5 py-3 font-medium text-night-950 transition hover:bg-peach-200 disabled:opacity-50"
               >
@@ -317,51 +347,10 @@ export function CreatePage() {
           )}
         </div>
 
-        {/* ── Result ────────────────────────────── */}
+        {/* ── Sound settings ────────────────────── */}
         <div className="rounded-2xl border border-line bg-night-800/60 p-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-display text-2xl text-ivory">{clip ? clip.label : 'Nothing to play yet'}</h2>
-            {clip && (
-              <p className="text-sm tabular-nums text-ivory-faint">
-                {method === 'talkbox'
-                  ? `${PROGRESSIONS[progression].chords.join(' – ')} in ${KEYS[tonic]}`
-                  : `${keyNotes.length} keys`}{' '}
-                · {clip.seconds.toFixed(1)} s
-              </p>
-            )}
-          </div>
-
-          <div className="mt-4">
-            <PianoRoll notes={rollNotes} seconds={clip?.seconds ?? 5} playing={playing === 'piano'} />
-          </div>
-
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button
-              onClick={() => play('piano')}
-              disabled={!ready}
-              className="rounded-full bg-peach-300 px-6 py-2.5 font-medium text-night-950 transition hover:bg-peach-200 disabled:opacity-40"
-            >
-              {playing === 'piano' ? '■ Stop' : '▶ Play the piano'}
-            </button>
-            <button
-              onClick={() => play('voice')}
-              disabled={!clip}
-              className="rounded-full border border-line px-5 py-2.5 text-sm text-ivory-muted transition hover:border-lavender-500 hover:text-ivory disabled:opacity-40"
-              title="The voice whose pronunciation the piano copies: for comparison only"
-            >
-              {playing === 'voice' ? '■ Stop' : 'Hear the source voice'}
-            </button>
-            <button
-              onClick={download}
-              disabled={!ready}
-              className="ml-auto rounded-full border border-line px-5 py-2.5 text-sm text-ivory-muted transition hover:border-lavender-500 hover:text-ivory disabled:opacity-40"
-            >
-              {method === 'talkbox' ? 'Download WAV' : 'Download MIDI'}
-            </button>
-          </div>
-
-          <fieldset className="mt-8">
-            <legend className="text-sm text-ivory-muted">How the piano speaks</legend>
+          <fieldset>
+            <legend className="font-display text-2xl text-ivory">How the piano speaks</legend>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {(
                 [
@@ -414,6 +403,30 @@ export function CreatePage() {
                   ))}
                 </select>
               </label>
+              <label className="flex items-center justify-between gap-3 rounded-lg border border-line bg-night-900 px-3 py-2.5 text-sm sm:col-span-2">
+                <span>
+                  <span className="block text-ivory">Melody follows the words</span>
+                  <span className="block text-xs text-ivory-faint">
+                    One note per syllable, rising and falling with the voice. Off: chords only.
+                  </span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={withMelody}
+                  onChange={(e) => setWithMelody(e.target.checked)}
+                  className="h-5 w-5 accent-peach-300"
+                />
+              </label>
+              {withMelody && (
+                <Slider
+                  label="Melody expressiveness"
+                  value={Math.round(expressiveness * 10)}
+                  min={6}
+                  max={24}
+                  onChange={(v) => setExpressiveness(v / 10)}
+                  format={(v) => `${(v / 10).toFixed(1)}×`}
+                />
+              )}
               <Slider
                 label="Seconds per chord"
                 value={chordSeconds}
@@ -441,6 +454,60 @@ export function CreatePage() {
             More plain piano underneath sounds more musical but makes the words softer. Around 0–15% keeps every word clear.
           </p>
         </div>
+      </div>
+
+      {/* ── The piano ─────────────────────────── */}
+      <div ref={stageRef} className="mt-8 scroll-mt-24 rounded-2xl border border-line bg-night-800/60 p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-2xl text-ivory">{clip ? clip.label : 'Nothing to play yet'}</h2>
+            {clip && (
+              <p className="text-sm tabular-nums text-ivory-faint">
+                {method === 'talkbox'
+                  ? `${PROGRESSIONS[progression].chords.join(' – ')} in ${KEYS[tonic]}`
+                  : `${keyNotes.length} keys`}{' '}
+                · {clip.seconds.toFixed(1)} s
+              </p>
+            )}
+          </div>
+
+          <div className="mt-5">
+            <PianoView notes={rollNotes} playing={playing === 'piano' || playing === 'tune'} onKey={(p) => void playKey(p)} />
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button
+              onClick={() => play('piano')}
+              disabled={!ready}
+              className="rounded-full bg-peach-300 px-6 py-2.5 font-medium text-night-950 transition hover:bg-peach-200 disabled:opacity-40"
+            >
+              {playing === 'piano' ? '■ Stop' : '▶ Play the piano'}
+            </button>
+            {method === 'talkbox' && (
+              <button
+                onClick={() => play('tune')}
+                disabled={!clip}
+                className="rounded-full border border-line px-5 py-2.5 text-sm text-ivory-muted transition hover:border-lavender-500 hover:text-ivory disabled:opacity-40"
+                title="The same piano part without the words shaping it"
+              >
+                {playing === 'tune' ? '■ Stop' : 'Plain piano (no words)'}
+              </button>
+            )}
+            <button
+              onClick={() => play('voice')}
+              disabled={!clip}
+              className="rounded-full border border-line px-5 py-2.5 text-sm text-ivory-muted transition hover:border-lavender-500 hover:text-ivory disabled:opacity-40"
+              title="The voice whose pronunciation the piano copies: for comparison only"
+            >
+              {playing === 'voice' ? '■ Stop' : 'Hear the source voice'}
+            </button>
+            <button
+              onClick={download}
+              disabled={!ready}
+              className="ml-auto rounded-full border border-line px-5 py-2.5 text-sm text-ivory-muted transition hover:border-lavender-500 hover:text-ivory disabled:opacity-40"
+            >
+              {method === 'talkbox' ? 'Download WAV' : 'Download MIDI'}
+            </button>
+          </div>
       </div>
     </section>
   );
