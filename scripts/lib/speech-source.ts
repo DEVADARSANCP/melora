@@ -40,6 +40,24 @@ export function synthesizeSpeech(text: string, outWav: string, opts: SpeakOption
   }
 }
 
+/** Names of the installed Windows voices. */
+export function listVoices(): string[] {
+  const out = execFileSync(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      'Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Name }',
+    ],
+    { encoding: 'utf-8' },
+  );
+  return out
+    .split(/\r?\n/)
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
 /** Read a PCM WAV (8/16/24/32-bit int or 32-bit float), mixed down to mono. */
 export function readWav(path: string): { samples: Float32Array; sampleRate: number } {
   const buf = readFileSync(path);
