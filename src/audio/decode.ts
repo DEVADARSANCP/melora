@@ -2,7 +2,8 @@
  * Turn any recorded or uploaded audio into mono samples at the analysis rate.
  * Resampling happens in an OfflineAudioContext, so the browser does the work.
  */
-export const ANALYSIS_RATE = 22050;
+/** Full-quality rate: the talk box output is played back at this rate. */
+export const ANALYSIS_RATE = 44100;
 
 export interface VoiceClip {
   samples: Float32Array;

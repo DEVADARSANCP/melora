@@ -1,8 +1,10 @@
 /**
  * Browser piano: the Salamander Grand Piano samples (Alexander Holm, CC-BY 3.0,
- * hosted by the Tone.js project) in a Tone.js Sampler, the same instrument the
- * offline renderer uses. Notes are scheduled on the Transport so playback can be
- * stopped cleanly.
+ * hosted by the Tone.js project), the same instrument the offline renderer uses.
+ *
+ * The samples are downloaded once into ToneAudioBuffers and shared by the live
+ * Sampler (for playing notes) and by offline renders (for the talk box, which
+ * needs the piano's audio before it can shape it).
  */
 import * as Tone from 'tone';
 
@@ -17,9 +19,6 @@ export interface PlayableNote {
   velocity: number;
 }
 
-let sampler: Tone.Sampler | null = null;
-let loading: Promise<Tone.Sampler> | null = null;
-
 function sampleUrls(): Record<string, string> {
   const urls: Record<string, string> = { A0: 'A0.mp3', C8: 'C8.mp3' };
   for (let octave = 1; octave <= 7; octave++) {
@@ -31,30 +30,58 @@ function sampleUrls(): Record<string, string> {
   return urls;
 }
 
-export function loadPiano(): Promise<Tone.Sampler> {
-  if (sampler) return Promise.resolve(sampler);
-  loading ??= new Promise((resolve, reject) => {
-    const reverb = new Tone.Reverb({ decay: 1.8, wet: 0.16 }).toDestination();
-    const s = new Tone.Sampler({
-      urls: sampleUrls(),
+let buffers: Promise<Record<string, Tone.ToneAudioBuffer>> | null = null;
+
+function loadBuffers(): Promise<Record<string, Tone.ToneAudioBuffer>> {
+  buffers ??= new Promise((resolve, reject) => {
+    const urls = sampleUrls();
+    const set: Tone.ToneAudioBuffers = new Tone.ToneAudioBuffers({
+      urls,
       baseUrl: BASE_URL,
-      release: 0.12, // the damper: short notes stop like a real key being let go
-      onload: () => {
-        sampler = s;
-        resolve(s);
-      },
+      onload: () => resolve(Object.fromEntries(Object.keys(urls).map((note) => [note, set.get(note)]))),
       onerror: (e) => {
-        loading = null;
+        buffers = null;
         reject(e);
       },
-    }).connect(reverb);
+    });
   });
-  return loading;
+  return buffers;
+}
+
+let sampler: Promise<Tone.Sampler> | null = null;
+
+export function loadPiano(): Promise<Tone.Sampler> {
+  sampler ??= loadBuffers().then((urls) => {
+    const reverb = new Tone.Reverb({ decay: 1.8, wet: 0.16 }).toDestination();
+    // Short release: the damper stops short notes like a real key being let go.
+    return new Tone.Sampler({ urls, release: 0.12 }).connect(reverb);
+  });
+  return sampler;
+}
+
+/**
+ * Render notes to audio without playing them (faster than real time).
+ * Notes are held for their full duration (the pedal is written into them).
+ */
+export async function renderPiano(notes: PlayableNote[], seconds: number, sampleRate = 44100): Promise<Float32Array> {
+  const urls = await loadBuffers();
+  const rendered = await Tone.Offline(
+    () => {
+      const piano = new Tone.Sampler({ urls, release: 0.4 }).toDestination();
+      for (const n of notes) {
+        piano.triggerAttackRelease(Tone.Frequency(n.pitch, 'midi').toNote(), n.duration, n.start, n.velocity / 127);
+      }
+    },
+    seconds,
+    1,
+    sampleRate,
+  );
+  return rendered.getChannelData(0);
 }
 
 let sourceNode: AudioBufferSourceNode | null = null;
 
-/** Play notes from the start; resolves the end time (in Transport seconds). */
+/** Play notes from the start; resolves the length in seconds. */
 export async function playNotes(notes: PlayableNote[]): Promise<number> {
   await Tone.start();
   const piano = await loadPiano();
@@ -69,7 +96,7 @@ export async function playNotes(notes: PlayableNote[]): Promise<number> {
   return notes.reduce((end, n) => Math.max(end, n.start + n.duration), 0) + 0.3;
 }
 
-/** Play the analysed source voice (for comparison). */
+/** Play rendered audio; the Transport runs alongside it to drive the playhead. */
 export async function playBuffer(buffer: AudioBuffer): Promise<number> {
   await Tone.start();
   stopAll();
@@ -80,15 +107,23 @@ export async function playBuffer(buffer: AudioBuffer): Promise<number> {
   sourceNode.start();
   const transport = Tone.getTransport();
   transport.position = 0;
-  transport.start(); // drives the playhead
+  transport.start();
   return buffer.duration;
+}
+
+/** Wrap samples in an AudioBuffer for playback. */
+export function toAudioBuffer(samples: Float32Array, sampleRate: number): AudioBuffer {
+  const ctx = Tone.getContext().rawContext as AudioContext;
+  const buffer = ctx.createBuffer(1, samples.length, sampleRate);
+  buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
+  return buffer;
 }
 
 export function stopAll(): void {
   const transport = Tone.getTransport();
   transport.stop();
   transport.cancel();
-  sampler?.releaseAll();
+  void sampler?.then((s) => s.releaseAll());
   if (sourceNode) {
     try {
       sourceNode.stop();

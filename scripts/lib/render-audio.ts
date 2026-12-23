@@ -122,7 +122,7 @@ function reverb(dry: Float32Array, wet = 0.16): Float32Array {
   return out;
 }
 
-export function renderComposition(c: Composition, piano: PianoSample[]): Float32Array {
+export function renderComposition(c: Composition, piano: PianoSample[], opts: { reverb?: number } = {}): Float32Array {
   const tail = 3;
   const totalSeconds = beatToSeconds(c, c.lengthBeats) + tail;
   const mix = new Float32Array(Math.ceil(totalSeconds * RATE));
@@ -162,7 +162,7 @@ export function renderComposition(c: Composition, piano: PianoSample[]): Float32
     }
   }
 
-  const out = reverb(mix);
+  const out = opts.reverb === 0 ? mix : reverb(mix, opts.reverb);
   let peak = 0;
   for (const s of out) peak = Math.max(peak, Math.abs(s));
   const norm = peak > 0 ? 0.89 / peak : 1;
@@ -172,6 +172,8 @@ export function renderComposition(c: Composition, piano: PianoSample[]): Float32
   for (let i = 0; i < fade; i++) out[out.length - 1 - i] *= i / fade;
   return out;
 }
+
+export const RENDER_RATE = RATE;
 
 export function encodeMp3(samples: Float32Array, kbps = 160): Uint8Array {
   const encoder = new Mp3Encoder(1, RATE, kbps);
